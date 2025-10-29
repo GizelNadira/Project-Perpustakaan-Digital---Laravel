@@ -34,8 +34,9 @@ class DashboardController extends Controller
         $totalUser = User::count();
         $totalBuku = Buku::count();
         $totalPeminjaman = Peminjaman::count();
+        $totalGuru = User::where('role', 'guru')->count();
 
-        return view('admin.dashboard', compact('user', 'totalUser', 'totalBuku', 'totalPeminjaman'));
+        return view('admin.dashboard', compact('user', 'totalUser', 'totalBuku', 'totalPeminjaman', 'totalGuru'));
     }
 
     // FUNGSI GURU

@@ -11,9 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('bukus', function (Blueprint $table) {
-            $table->text('sinopsis')->nullable()->after('tahun_terbit');
-        });
+        // Skip adding sinopsis column as it already exists in the create_bukus_table migration
     }
 
     /**
