@@ -246,10 +246,19 @@
     }
 
     .admin-table th:nth-child(4),
-    .admin-table td:nth-child(4),
+    .admin-table td:nth-child(4) { 
+        width: 11% !important;  /* Tgl Pinjam */
+        white-space: nowrap !important;
+        padding-left: 0.75rem !important;
+        padding-right: 0.75rem !important;
+    }
+
     .admin-table th:nth-child(5),
     .admin-table td:nth-child(5) { 
-        width: 7% !important;  /* Tanggal */
+        width: 11% !important;  /* Jatuh Tempo */
+        white-space: nowrap !important;
+        padding-left: 0.75rem !important;
+        padding-right: 0.75rem !important;
     }
 
     .admin-table th:nth-child(6),
@@ -264,7 +273,7 @@
 
     .admin-table th:nth-child(8),
     .admin-table td:nth-child(8) { 
-        width: 75% !important;  /* Aksi */
+        width: 37% !important;  /* Aksi */
     }
 
     /* Action Grid */
@@ -626,11 +635,11 @@
                                     <th style="width: 3%;">ID</th>
                                     <th style="width: 10%;">Peminjam</th>
                                     <th style="width: 12%;">Buku</th>
-                                    <th style="width: 10%;">Tgl Pinjam</th>
-                                    <th style="width: 10%;">Jatuh Tempo</th>
+                                    <th style="width: 11%;">Tgl Pinjam</th>
+                                    <th style="width: 11%;">Jatuh Tempo</th>
                                     <th style="width: 8%;">Status</th>
                                     <th style="width: 8%;">Denda</th>
-                                    <th style="width: 60%;" class="text-center">Aksi</th>
+                                    <th style="width: 37%;" class="text-center">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody>
