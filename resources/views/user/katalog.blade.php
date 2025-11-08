@@ -1,387 +1,219 @@
 @extends('layouts.app')
 @section('content')
 @include('layouts.sidebar')
-
 <div class="katalog-container">
+    <div class="catalog-inner">
+    <!-- Enhanced Hero Section -->
     <div class="hero-section">
-        <h1>📚 Katalog Buku</h1>
-        <p>Temukan buku favoritmu di perpustakaan digital ini</p>
+        <div class="hero-content">
+            <div class="hero-text">
+                <h1 class="hero-title">
+                    <span class="hero-text-main">Katalog Buku</span>
+                    <span class="hero-text-accent">Digital</span>
+                </h1>
+                <p class="hero-subtitle">Temukan buku favoritmu di perpustakaan digital ini</p>
+                <div class="hero-stats">
+                    <div class="stat-item">
+                        <span class="stat-number">{{ $bukus->total() }}</span>
+                        <span class="stat-label">Buku Tersedia</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">{{ $bukus->where('stok', '>', 0)->count() }}</span>
+                        <span class="stat-label">Siap Dipinjam</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        <div class="hero-decoration">
+            <div class="decoration-circle circle-1"></div>
+            <div class="decoration-circle circle-2"></div>
+            <div class="decoration-circle circle-3"></div>
+        </div>
     </div>
 
-    <div class="search-bar">
-        <form method="GET" action="{{ route('siswa.katalog') }}" class="search-form">
-            <div class="search-input-wrapper">
-                <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari judul buku..." class="search-input">
-                <button type="submit" class="search-btn">
-                    <i class="bi bi-search"></i>
+    <!-- Enhanced Search Bar -->
+    <div class="search-section">
+        <div class="search-container">
+            @php $role = auth()->user()->role === 'guru' ? 'guru' : 'siswa'; @endphp
+            <form method="GET" action="{{ route($role.'.katalog') }}" class="search-form">
+                <input type="hidden" name="filter" id="filterInput" value="{{ request('filter') }}">
+                <div class="search-input-group">
+                    <div class="search-input-wrapper">
+                        <i class="bi bi-search search-icon"></i>
+                        <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari judul, penulis, penerbit, kode, atau ISBN..." class="search-input" autocomplete="off">
+                        <div class="search-suggestions" id="searchSuggestions"></div>
+                    </div>
+                    <button type="submit" class="search-btn">
+                        <span class="btn-text">Cari</span>
+                        <i class="bi bi-arrow-right"></i>
+                    </button>
+                </div>
+            </form>
+
+            <!-- Quick Filters -->
+            <div class="quick-filters">
+                <button class="filter-btn {{ !request('filter') ? 'active' : '' }}" onclick="setFilter('')">
+                    <i class="bi bi-grid"></i> Semua
+                </button>
+                <button class="filter-btn {{ request('filter') === 'available' ? 'active' : '' }}" onclick="setFilter('available')">
+                    <i class="bi bi-check-circle"></i> Tersedia
+                </button>
+                <button class="filter-btn {{ request('filter') === 'unavailable' ? 'active' : '' }}" onclick="setFilter('unavailable')">
+                    <i class="bi bi-x-circle"></i> Habis
                 </button>
             </div>
-        </form>
-    </div>
 
+    <!-- Book Grid with Enhanced Cards -->
     <div class="book-grid">
         @forelse($bukus as $bk)
-        <article class="book-card">
+        <article class="book-card" data-book-id="{{ $bk->id_buku }}">
             <div class="card-inner">
+                <div class="card-ribbon">
+                    @if($bk->stok > 0)
+                        <span class="ribbon available">Tersedia</span>
+                    @else
+                        <span class="ribbon unavailable">Habis</span>
+                    @endif
+                </div>
+
                 <a href="{{ route('buku.show', $bk->id_buku) }}" class="book-link">
-                    <div class="cover" style="--cover-url: url('{{ asset('images/' . $bk->cover) }}')">
-                        <div class="cover-overlay">
-                            <span class="view-details">Lihat Detail</span>
+                    <div class="cover-container">
+                        <div class="cover">
+                            <img src="{{ asset('images/' . $bk->cover) }}" alt="Cover {{ $bk->judul_buku }}" loading="lazy" width="400" height="600">
+                            <div class="cover-shine"></div>
+                            <div class="cover-overlay">
+                                <div class="overlay-content">
+                                    <i class="bi bi-eye"></i>
+                                    <span>Lihat Detail</span>
+                                </div>
+                            </div>
+                            <div class="cover-reflection"></div>
                         </div>
                     </div>
+
                     <div class="book-info">
-                        <h3>{{ $bk->judul_buku }}</h3>
-                        <p class="meta">
-                            <span class="author">✍️ {{ $bk->penulis }}</span><br>
-                            <span class="publisher">🏢 {{ $bk->penerbit }}</span><br>
-                            <span class="year">📅 {{ $bk->tahun_terbit }}</span>
-                        </p>
-                        <div class="stok-info">
-                            <span class="stok-badge {{ $bk->stok > 0 ? 'available' : 'unavailable' }}">
-                                {{ $bk->stok > 0 ? '✅ Tersedia' : '❌ Stok Habis' }}
-                            </span>
+                        <div class="book-header">
+                            <h3 class="book-title">{{ Str::limit($bk->judul_buku, 50) }}</h3>
+                            <div class="book-rating">
+                                <div class="stars">
+                                    <i class="bi bi-star-fill"></i>
+                                    <i class="bi bi-star-fill"></i>
+                                    <i class="bi bi-star-fill"></i>
+                                    <i class="bi bi-star-fill"></i>
+                                    <i class="bi bi-star-half"></i>
+                                </div>
+                                <span class="rating-text">4.5</span>
+                            </div>
+                        </div>
+
+                        <div class="book-meta">
+                            <div class="meta-item">
+                                <i class="bi bi-person"></i>
+                                <span>{{ Str::limit($bk->penulis, 25) }}</span>
+                            </div>
+                            <div class="meta-item">
+                                <i class="bi bi-building"></i>
+                                <span>{{ Str::limit($bk->penerbit, 20) }}</span>
+                            </div>
+                            <div class="meta-item">
+                                <i class="bi bi-calendar"></i>
+                                <span>{{ $bk->tahun_terbit }}</span>
+                            </div>
+                            @if(!empty($bk->isbn))
+                            <div class="meta-item">
+                                <i class="bi bi-upc-scan"></i>
+                                <span>ISBN: {{ $bk->isbn }}</span>
+                            </div>
+                            @endif
+                        </div>
+
+                        @if($bk->sinopsis)
+                        <div class="sinopsis-preview">
+                            <p class="sinopsis-text">{{ Str::limit($bk->sinopsis, 120) }}</p>
+                        </div>
+                        @endif
+
+                        <div class="book-footer">
+                            <div class="stok-indicator">
+                                <div class="stok-bar">
+                                    <div class="stok-fill" data-stok="{{ (int) min(($bk->stok / 10) * 100, 100) }}"></div>
+                                </div>
+                                <span class="stok-text">{{ $bk->stok }} tersedia</span>
+                            </div>
                         </div>
                     </div>
                 </a>
+
                 @if(auth()->user()->role !== 'admin')
-                <form method="POST" action="{{ route('siswa.pinjam', $bk->id_buku) }}" class="pinjam-form">
-                    @csrf
-                    <button class="btn-primary" type="submit" {{ $bk->stok <= 0 ? 'disabled' : '' }}>
-                        <i class="bi bi-book"></i> {{ $bk->stok <= 0 ? 'Stok Habis' : 'Pinjam Sekarang' }}
-                    </button>
-                </form>
+                <div class="card-actions">
+                    @php $role = auth()->user()->role === 'guru' ? 'guru' : 'siswa'; @endphp
+                    <a class="btn-pinjam {{ $bk->stok <= 0 ? 'disabled' : '' }}" href="{{ $bk->stok <= 0 ? '#' : route($role.'.pinjam.form', $bk->id_buku) }}" {{ $bk->stok <= 0 ? 'aria-disabled=true' : '' }}>
+                        <i class="bi bi-bookmark-plus"></i>
+                        <span>{{ $bk->stok <= 0 ? 'Stok Habis' : 'Ajukan Peminjaman' }}</span>
+                    </a>
+                </div>
                 @endif
             </div>
+
+
         </article>
         @empty
         <div class="no-books">
-            <div class="no-books-icon">🔍</div>
-            <h3>Tidak ada buku yang ditemukan</h3>
-            <p>Coba kata kunci lain atau jelajahi kategori lainnya.</p>
+            <div class="no-books-visual">
+                <div class="empty-bookshelf">
+                    <div class="shelf"></div>
+                    <div class="shelf"></div>
+                    <div class="shelf"></div>
+                </div>
+                <div class="no-books-icon"><i class="bi bi-search"></i></div>
+            </div>
+            <div class="no-books-content">
+                <h3>Tidak ada buku yang ditemukan</h3>
+                <p>Coba kata kunci lain atau jelajahi kategori lainnya.</p>
+                <button class="btn-reset" onclick="resetSearch()">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                    Reset Pencarian
+                </button>
+            </div>
         </div>
         @endforelse
     </div>
 
-    <div class="pagination">
-        {{ $bukus->appends(request()->query())->links() }}
+    <!-- Enhanced Pagination -->
+    <div class="pagination-container">
+        <div class="pagination-info">
+            Menampilkan {{ $bukus->firstItem() ?? 0 }} - {{ $bukus->lastItem() ?? 0 }} dari {{ $bukus->total() }} buku
+        </div>
+        <div class="pagination">
+            {{ $bukus->appends(request()->query())->links() }}
+        </div>
+    </div>
     </div>
 </div>
 
-<style>
-.katalog-container {
-    width: 100vw;
-    min-height: 100vh;
-    padding: 40px;
-    font-family: 'Poppins', sans-serif;
-    background: linear-gradient(135deg, #0d1b2a 0%, #1a2332 50%, #0d1b2a 100%);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+
+<script>
+function setFilter(val) {
+  var input = document.getElementById('filterInput');
+  if (input) input.value = val;
+  var form = document.querySelector('.search-form');
+  if (form) form.submit();
 }
+document.addEventListener('DOMContentLoaded', function () {
+  // Set stok bar width from data attribute
+  document.querySelectorAll('.stok-fill').forEach(function (el) {
+    var pct = parseInt(el.getAttribute('data-stok') || '0', 10);
+    if (!isNaN(pct)) el.style.width = Math.max(0, Math.min(100, pct)) + '%';
+  });
 
-.hero-section {
-    text-align: center;
-    margin-bottom: 40px;
-    padding: 60px 40px;
-    background: linear-gradient(135deg, #0d1b2a 0%, rgba(13, 27, 42, 0.95) 50%, #0d1b2a 100%);
-    border-radius: 20px;
-    color: white;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-    position: relative;
-    overflow: hidden;
-    width: 100%;
-    max-width: 800px;
-}
-
-.hero-section::before {
-    content: '';
-    position: absolute;
-    top: -50%;
-    left: -50%;
-    width: 200%;
-    height: 200%;
-    background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
-    animation: float 6s ease-in-out infinite;
-}
-
-@keyframes float {
-    0%, 100% { transform: translate(-50%, -50%) rotate(0deg); }
-    50% { transform: translate(-50%, -50%) rotate(180deg); }
-}
-
-.hero-section h1 {
-    font-size: 42px;
-    margin-bottom: 10px;
-    font-weight: 700;
-    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
-}
-
-.hero-section p {
-    font-size: 18px;
-    opacity: 0.9;
-    margin: 0;
-}
-
-.search-bar {
-    margin-bottom: 40px;
-    display: flex;
-    justify-content: center;
-}
-
-.search-form {
-    width: 100%;
-    max-width: 600px;
-}
-
-.search-input-wrapper {
-    position: relative;
-    display: flex;
-    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
-    border-radius: 50px;
-    overflow: hidden;
-}
-
-.search-input {
-    flex: 1;
-    padding: 16px 24px;
-    border: none;
-    font-size: 16px;
-    outline: none;
-    background: white;
-    border-radius: 50px 0 0 50px;
-}
-
-.search-btn {
-    padding: 16px 24px;
-    background: #0d1b2a;
-    color: white;
-    border: none;
-    border-radius: 0 50px 50px 0;
-    cursor: pointer;
-    font-size: 16px;
-    transition: all 0.3s ease;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.search-btn:hover {
-    background: #162d54;
-    transform: scale(1.05);
-}
-
-.book-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 30px;
-    margin-bottom: 40px;
-}
-
-.book-card {
-    background: white;
-    border-radius: 20px;
-    overflow: hidden;
-    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
-    transition: all 0.3s ease;
-    position: relative;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-}
-
-.book-card:hover {
-    transform: translateY(-10px);
-    box-shadow: 0 20px 40px rgba(0,0,0,0.15);
-}
-
-.card-inner {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-}
-
-.book-link {
-    text-decoration: none;
-    color: inherit;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-}
-
-.cover {
-    height: 320px;
-    background-color: #f8f9fa;
-    background-image: var(--cover-url);
-    background-size: cover;
-    background-position: center;
-    position: relative;
-    overflow: hidden;
-}
-
-.cover-overlay {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(13, 27, 42, 0.8);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    opacity: 0;
-    transition: opacity 0.3s ease;
-}
-
-.book-card:hover .cover-overlay {
-    opacity: 1;
-}
-
-.view-details {
-    color: white;
-    font-weight: 600;
-    font-size: 14px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-}
-
-.book-info {
-    padding: 20px;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-}
-
-.book-info h3 {
-    font-size: 18px;
-    margin: 0 0 15px 0;
-    color: #2d3748;
-    font-weight: 700;
-    line-height: 1.3;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-}
-
-.meta {
-    font-size: 13px;
-    color: #718096;
-    margin: 0 0 15px 0;
-    line-height: 1.5;
-}
-
-.meta span {
-    display: block;
-    margin-bottom: 3px;
-}
-
-.stok-info {
-    margin-top: auto;
-}
-
-.stok-badge {
-    display: inline-block;
-    padding: 6px 12px;
-    border-radius: 20px;
-    font-size: 12px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-
-.stok-badge.available {
-    background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
-    color: white;
-}
-
-.stok-badge.unavailable {
-    background: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);
-    color: white;
-}
-
-.pinjam-form {
-    padding: 0 20px 20px;
-}
-
-.btn-primary {
-    width: 100%;
-    background: #0d1b2a;
-    color: white;
-    padding: 14px 20px;
-    border: none;
-    border-radius: 12px;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-
-.btn-primary:hover:not(:disabled) {
-    background: #162d54;
-    transform: translateY(-2px);
-}
-
-.btn-primary:disabled {
-    background: #a0aec0;
-    cursor: not-allowed;
-    transform: none;
-    box-shadow: none;
-}
-
-.no-books {
-    grid-column: 1 / -1;
-    text-align: center;
-    padding: 80px 20px;
-    color: #718096;
-}
-
-.no-books-icon {
-    font-size: 64px;
-    margin-bottom: 20px;
-    opacity: 0.5;
-}
-
-.no-books h3 {
-    font-size: 24px;
-    margin-bottom: 10px;
-    color: #4a5568;
-}
-
-.no-books p {
-    font-size: 16px;
-    margin: 0;
-}
-
-.pagination {
-    text-align: center;
-    margin-top: 50px;
-}
-
-/* Responsive Design */
-@media (max-width: 768px) {
-    .katalog-container {
-        margin-left: 0;
-        padding: 20px;
-    }
-
-    .hero-section h1 {
-        font-size: 32px;
-    }
-
-    .book-grid {
-        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-        gap: 20px;
-    }
-
-    .cover {
-        height: 280px;
-    }
-}
-</style>
-@endsection
+  // Handle favorite button click (no inline JS)
+  document.querySelectorAll('.btn-favorite').forEach(function (btn) {
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
+      btn.classList.toggle('active');
+      // TODO: optionally send AJAX to save favorite state
+    });
+  });
+});
+</script>

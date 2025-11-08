@@ -17,164 +17,7 @@
 
     <!-- Custom CSS -->
     <link href="{{ asset('css/perpus.css') }}" rel="stylesheet">
-
-    <style>
-        body {
-            font-family: 'Poppins', sans-serif;
-            background-color: #f7f8fa;
-            margin: 0;
-        }
-
-        .content {
-            margin-left: 240px;
-            padding: 30px;
-            padding-top: 80px;
-        }
-
-        .topbar {
-            position: fixed;
-            top: 0;
-            left: 240px;
-            width: calc(100% - 240px);
-            background-color: #1e3a8a;
-            color: white;
-            padding: 15px 30px;
-            font-weight: 600;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            z-index: 1001;
-        }
-
-        .logout-btn {
-            background: #1e3a8a;
-            color: white;
-            padding: 8px 16px;
-            border-radius: 5px;
-            text-decoration: none;
-            transition: 0.3s;
-            font-size: 14px;
-        }
-
-        .logout-btn:hover {
-            background-color: #1e40af;
-        }
-
-        /* Auth pages styling */
-        .auth-page {
-            margin-left: 0 !important;
-            min-height: 100vh;
-            background: white;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .auth-card {
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            overflow: hidden;
-            max-width: 450px;
-            width: 100%;
-            border: 1px solid #e9ecef;
-        }
-
-        .auth-header {
-            background: #0d1b2a;
-            color: white;
-            padding: 30px 40px;
-            text-align: center;
-        }
-
-        .auth-header h4 {
-            color: white !important;
-        }
-
-        .auth-header p {
-            color: white !important;
-        }
-
-        .auth-header h4 {
-            margin: 0;
-            font-weight: 600;
-            font-size: 24px;
-        }
-
-        .auth-header p {
-            margin: 10px 0 0 0;
-            opacity: 0.9;
-            font-size: 14px;
-        }
-
-        .auth-body {
-            padding: 40px;
-        }
-
-        .form-floating {
-            margin-bottom: 20px;
-        }
-
-        .form-floating label {
-            font-size: 14px;
-            font-weight: 500;
-        }
-
-        .btn-auth {
-            background: #0d1b2a;
-            border: none;
-            border-radius: 8px;
-            padding: 12px;
-            font-weight: 600;
-            font-size: 16px;
-            width: 100%;
-            transition: background-color 0.3s ease;
-            color: white !important;
-        }
-
-        .btn-auth:hover {
-            background: #162d54;
-            color: white !important;
-        }
-
-        .auth-footer {
-            text-align: center;
-            padding: 20px 40px;
-            background: #f8f9fa;
-            border-top: 1px solid #e9ecef;
-        }
-
-        .auth-footer a {
-            color: #0d1b2a;
-            text-decoration: none;
-            font-weight: 500;
-        }
-
-        .auth-footer a:hover {
-            text-decoration: underline;
-        }
-
-        /* Responsive */
-        @media (max-width: 768px) {
-            .content {
-                margin-left: 0;
-                padding-top: 60px;
-            }
-
-            .topbar {
-                left: 0;
-                width: 100%;
-            }
-
-            .auth-body {
-                padding: 30px 20px;
-            }
-
-            .auth-header {
-                padding: 25px 20px;
-            }
-        }
-    </style>
+    
 </head>
 <body>
     @if(request()->is('login') || request()->is('register'))
@@ -205,10 +48,19 @@
             <div class="topbar">
                 <span>Perpustakaan Digital</span>
                 @auth
-                    <a href="{{ route('logout') }}" class="logout-btn"
-                       onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-                        <i class="bi bi-box-arrow-right"></i> Logout
-                    </a>
+                    <div class="d-flex align-items-center gap-3">
+                        <a href="{{ route('notifications.index') }}" class="text-white position-relative" title="Notifikasi" style="text-decoration:none;">
+                            <i class="bi bi-bell" style="font-size:20px;"></i>
+                            @php $unread = auth()->user()->unreadNotifications->count(); @endphp
+                            @if($unread > 0)
+                                <span class="position-absolute translate-middle badge rounded-pill bg-danger" style="top:0; left:16px; font-size:10px;">{{ $unread }}</span>
+                            @endif
+                        </a>
+                        <a href="{{ route('logout') }}" class="logout-btn"
+                           onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+                            <i class="bi bi-box-arrow-right"></i> Logout
+                        </a>
+                    </div>
 
                     <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
                         @csrf
@@ -217,6 +69,22 @@
             </div>
 
             <main class="py-4">
+                @if(session('success'))
+                    <div class="container mb-3">
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            {{ session('success') }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    </div>
+                @endif
+                @if(session('error'))
+                    <div class="container mb-3">
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            {{ session('error') }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    </div>
+                @endif
                 @yield('content')
             </main>
         </div>

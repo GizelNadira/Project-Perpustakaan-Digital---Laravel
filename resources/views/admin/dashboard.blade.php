@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-@include('layouts.sidebar')
+@include('layouts.admin_sidebar')
 
 <div class="dashboard-container">
     <div class="dashboard-content">
@@ -52,8 +52,17 @@
                 <h3 class="stat-number">{{ number_format($totalPeminjaman) }}</h3>
                 <p class="stat-label">Total Peminjaman</p>
                 <div class="stat-trend">
-                    <i class="bi bi-clock-fill"></i>
-                    <span>Aktif</span>
+                    @if($loansTrend > 0)
+                        <i class="bi bi-arrow-up-circle-fill text-success"></i>
+                        <span class="text-success">+{{ number_format($loansTrend, 1) }}%</span>
+                    @elseif($loansTrend < 0)
+                        <i class="bi bi-arrow-down-circle-fill text-danger"></i>
+                        <span class="text-danger">{{ number_format($loansTrend, 1) }}%</span>
+                    @else
+                        <i class="bi bi-dash-circle-fill text-muted"></i>
+                        <span class="text-muted">0%</span>
+                    @endif
+                    <small class="text-muted ms-1">vs bulan lalu</small>
                 </div>
             </div>
         </div>
@@ -87,41 +96,119 @@
         </div>
     </div>
 
-    <div class="dashboard-grid">
-        <div class="dashboard-card">
+    <!-- Charts Section -->
+    <div class="charts-section">
+        <div class="dashboard-card chart-card">
             <div class="card-header-custom">
-                <h5><i class="bi bi-lightbulb"></i> Tips & Info Admin</h5>
+                <h5><i class="bi bi-graph-up"></i> Tren Peminjaman Bulanan</h5>
             </div>
             <div class="card-body">
-                <div class="tips-list">
-                    <div class="tip-item">
-                        <div class="tip-icon info">
-                            <i class="bi bi-info-circle"></i>
-                        </div>
-                        <div class="tip-content">
-                            <h6>Manajemen Buku</h6>
-                            <p>Kelola koleksi buku, tambah, edit, dan hapus data buku</p>
-                        </div>
+                <div class="chart-loading" id="monthlyLoansLoading">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
                     </div>
-                    <div class="tip-item">
-                        <div class="tip-icon warning">
-                            <i class="bi bi-exclamation-triangle"></i>
-                        </div>
-                        <div class="tip-content">
-                            <h6>Peminjaman</h6>
-                            <p>Setujui atau tolak permintaan peminjaman dari siswa</p>
-                        </div>
+                    <p>Memuat data...</p>
+                </div>
+                <canvas id="monthlyLoansChart" width="400" height="200" style="display: none;"></canvas>
+            </div>
+        </div>
+
+        <div class="dashboard-card chart-card">
+            <div class="card-header-custom">
+                <h5><i class="bi bi-star"></i> Buku Terpopuler</h5>
+            </div>
+            <div class="card-body">
+                <div class="chart-loading" id="popularBooksLoading">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
                     </div>
-                    <div class="tip-item">
-                        <div class="tip-icon success">
-                            <i class="bi bi-check-circle"></i>
-                        </div>
-                        <div class="tip-content">
-                            <h6>Laporan</h6>
-                            <p>Monitor aktivitas peminjaman dan denda melalui laporan</p>
+                    <p>Memuat data...</p>
+                </div>
+                <canvas id="popularBooksChart" width="400" height="200" style="display: none;"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Activity Metrics -->
+    <div class="dashboard-card activity-card">
+        <div class="card-header-custom">
+            <h5><i class="bi bi-activity"></i> Aktivitas User</h5>
+        </div>
+        <div class="card-body">
+            <div class="activity-grid">
+                <div class="activity-item">
+                    <div class="activity-icon">
+                        <i class="bi bi-person-check"></i>
+                    </div>
+                    <div class="activity-content">
+                        <h4>{{ number_format($userActivity['active_users']) }}</h4>
+                        <p>User Aktif (30 hari)</p>
+                    </div>
+                </div>
+                <div class="activity-item">
+                    <div class="activity-icon">
+                        <i class="bi bi-person-plus"></i>
+                    </div>
+                    <div class="activity-content">
+                        <h4>{{ number_format($userActivity['new_users_this_month']) }}</h4>
+                        <p>User Baru Bulan Ini</p>
+                        <div class="activity-trend">
+                            @if($userActivity['new_users_trend'] > 0)
+                                <i class="bi bi-arrow-up-circle-fill text-success"></i>
+                                <span class="text-success">+{{ number_format($userActivity['new_users_trend'], 1) }}%</span>
+                            @elseif($userActivity['new_users_trend'] < 0)
+                                <i class="bi bi-arrow-down-circle-fill text-danger"></i>
+                                <span class="text-danger">{{ number_format($userActivity['new_users_trend'], 1) }}%</span>
+                            @else
+                                <i class="bi bi-dash-circle-fill text-muted"></i>
+                                <span class="text-muted">0%</span>
+                            @endif
                         </div>
                     </div>
                 </div>
+            </div>
+            <div class="login-trends-chart">
+                <h6>Login Trends (7 hari terakhir)</h6>
+                <div class="chart-loading" id="loginTrendsLoading">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p>Memuat data...</p>
+                </div>
+                <canvas id="loginTrendsChart" width="400" height="150" style="display: none;"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alerts and Quick Actions -->
+    <div class="dashboard-grid">
+        <div class="dashboard-card">
+            <div class="card-header-custom">
+                <h5><i class="bi bi-exclamation-triangle"></i> Peringatan Sistem
+                    @if(count($overdueBooks) > 0 || count($lowStockBooks) > 0)
+                        <span class="badge bg-danger ms-2">{{ count($overdueBooks) + count($lowStockBooks) }}</span>
+                    @endif
+                </h5>
+            </div>
+            <div class="card-body">
+                @if(count($overdueBooks) > 0)
+                    <div class="alert alert-warning">
+                        <i class="bi bi-clock-history"></i>
+                        <strong>{{ count($overdueBooks) }} buku</strong> melewati batas waktu pengembalian
+                    </div>
+                @endif
+                @if(count($lowStockBooks) > 0)
+                    <div class="alert alert-danger">
+                        <i class="bi bi-exclamation-circle"></i>
+                        <strong>{{ count($lowStockBooks) }} buku</strong> stok rendah (kurang dari 5)
+                    </div>
+                @endif
+                @if(count($overdueBooks) == 0 && count($lowStockBooks) == 0)
+                    <div class="alert alert-success">
+                        <i class="bi bi-check-circle"></i>
+                        Semua sistem berjalan normal
+                    </div>
+                @endif
             </div>
         </div>
 
@@ -153,340 +240,132 @@
     </div>
 </div>
 
-<style>
-.dashboard-container {
-    width: 100%;
-    margin: 0;
-    padding: 30px;
-    font-family: 'Poppins', sans-serif;
-    background-color: #f7f8fa;
-    min-height: 100vh;
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+
+
+<script>
+// Function to hide loading and show chart
+function showChart(loadingId, chartId) {
+    document.getElementById(loadingId).style.display = 'none';
+    document.getElementById(chartId).style.display = 'block';
 }
 
-.welcome-section {
-    background: linear-gradient(135deg, #0d1b2a 0%, #162d54 100%);
-    border-radius: 20px;
-    padding: 40px;
-    margin-bottom: 30px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    color: white;
-    box-shadow: 0 10px 30px rgba(13, 27, 42, 0.3);
-}
+// Monthly Loans Chart
+setTimeout(() => {
+    const monthlyLoansCtx = document.getElementById('monthlyLoansChart').getContext('2d');
+    const monthlyLoansData = @json($monthlyLoans);
 
-.welcome-content {
-    flex: 1;
-}
+    new Chart(monthlyLoansCtx, {
+        type: 'line',
+        data: {
+            labels: monthlyLoansData.map(item => item.month),
+            datasets: [{
+                label: 'Jumlah Peminjaman',
+                data: monthlyLoansData.map(item => item.count),
+                borderColor: '#0d1b2a',
+                backgroundColor: 'rgba(13, 27, 42, 0.1)',
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1
+                    }
+                }
+            }
+        }
+    });
 
-.welcome-title {
-    font-size: 2.5rem;
-    font-weight: 700;
-    margin-bottom: 10px;
-    display: flex;
-    align-items: center;
-    gap: 15px;
-}
+    showChart('monthlyLoansLoading', 'monthlyLoansChart');
+}, 1000);
 
-.welcome-title i {
-    font-size: 3rem;
-    opacity: 0.8;
-}
+// Popular Books Chart
+setTimeout(() => {
+    const popularBooksCtx = document.getElementById('popularBooksChart').getContext('2d');
+    const popularBooksData = @json($popularBooks);
 
-.welcome-subtitle {
-    font-size: 1.1rem;
-    opacity: 0.9;
-    margin-bottom: 20px;
-}
+    new Chart(popularBooksCtx, {
+        type: 'bar',
+        data: {
+            labels: popularBooksData.map(item => item.judul.length > 20 ? item.judul.substring(0, 20) + '...' : item.judul),
+            datasets: [{
+                label: 'Jumlah Peminjaman',
+                data: popularBooksData.map(item => item.borrow_count),
+                backgroundColor: '#17a2b8',
+                borderColor: '#17a2b8',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1
+                    }
+                }
+            }
+        }
+    });
 
-.welcome-stats {
-    display: flex;
-    gap: 30px;
-}
+    showChart('popularBooksLoading', 'popularBooksChart');
+}, 1500);
 
-.stat-item {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 0.95rem;
-}
+// Login Trends Chart
+setTimeout(() => {
+    const loginTrendsCtx = document.getElementById('loginTrendsChart').getContext('2d');
+    const loginTrendsData = @json($userActivity['login_trends']);
 
-.welcome-image i {
-    font-size: 8rem;
-    opacity: 0.6;
-}
+    new Chart(loginTrendsCtx, {
+        type: 'line',
+        data: {
+            labels: loginTrendsData.map(item => item.date),
+            datasets: [{
+                label: 'Login Count',
+                data: loginTrendsData.map(item => item.count),
+                borderColor: '#28a745',
+                backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1
+                    }
+                }
+            }
+        }
+    });
 
-.stats-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 25px;
-    margin-bottom: 30px;
-}
-
-.stat-card {
-    background: white;
-    border-radius: 16px;
-    padding: 30px;
-    display: flex;
-    align-items: center;
-    gap: 25px;
-    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-    border-left: 5px solid;
-}
-
-.stat-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 15px 35px rgba(0,0,0,0.15);
-}
-
-.stat-card.primary {
-    border-left-color: #0d1b2a;
-}
-
-.stat-card.warning {
-    border-left-color: #ffc107;
-}
-
-.stat-card.info {
-    border-left-color: #17a2b8;
-}
-
-.stat-card.success {
-    border-left-color: #28a745;
-}
-
-.stat-icon {
-    width: 70px;
-    height: 70px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 2rem;
-}
-
-.stat-card.primary .stat-icon {
-    background: linear-gradient(135deg, #0d1b2a, #162d54);
-    color: white;
-}
-
-.stat-card.warning .stat-icon {
-    background: linear-gradient(135deg, #ffc107, #fd7e14);
-    color: white;
-}
-
-.stat-card.info .stat-icon {
-    background: linear-gradient(135deg, #17a2b8, #5bc0de);
-    color: white;
-}
-
-.stat-card.success .stat-icon {
-    background: linear-gradient(135deg, #28a745, #20c997);
-    color: white;
-}
-
-.stat-content {
-    flex: 1;
-}
-
-.stat-number {
-    font-size: 2rem;
-    font-weight: 700;
-    margin: 0;
-    background: linear-gradient(135deg, #0d1b2a, #162d54);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-}
-
-.stat-label {
-    font-size: 1rem;
-    color: #666;
-    margin: 5px 0;
-    font-weight: 500;
-}
-
-.stat-trend {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    font-size: 0.85rem;
-    font-weight: 500;
-}
-
-.stat-card.warning .stat-trend {
-    color: #856404;
-}
-
-.stat-card.info .stat-trend {
-    color: #0c5460;
-}
-
-.stat-card.primary .stat-trend {
-    color: #0d1b2a;
-}
-
-.stat-card.success .stat-trend {
-    color: #155724;
-}
-
-.dashboard-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
-    gap: 25px;
-}
-
-.dashboard-card {
-    background: white;
-    border-radius: 16px;
-    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
-    overflow: hidden;
-}
-
-.card-header-custom {
-    background: linear-gradient(135deg, #0d1b2a 0%, #162d54 100%);
-    color: white;
-    padding: 20px 25px;
-    margin: 0;
-}
-
-.card-header-custom h5 {
-    margin: 0;
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.card-body {
-    padding: 25px;
-}
-
-.tips-list {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-}
-
-.tip-item {
-    display: flex;
-    align-items: flex-start;
-    gap: 15px;
-    padding: 15px;
-    border-radius: 10px;
-    background: #f8f9fa;
-    transition: background-color 0.3s ease;
-}
-
-.tip-item:hover {
-    background: #e9ecef;
-}
-
-.tip-icon {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-}
-
-.tip-icon.info {
-    background: #d1ecf1;
-    color: #0c5460;
-}
-
-.tip-icon.warning {
-    background: #fff3cd;
-    color: #856404;
-}
-
-.tip-icon.success {
-    background: #d4edda;
-    color: #155724;
-}
-
-.tip-content h6 {
-    margin: 0 0 5px 0;
-    font-weight: 600;
-    color: #333;
-}
-
-.tip-content p {
-    margin: 0;
-    color: #666;
-    font-size: 0.9rem;
-}
-
-.quick-menu {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 15px;
-}
-
-.menu-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 20px;
-    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-    border-radius: 12px;
-    text-decoration: none;
-    color: #495057;
-    transition: all 0.3s ease;
-    text-align: center;
-}
-
-.menu-item:hover {
-    background: linear-gradient(135deg, #0d1b2a 0%, #162d54 100%);
-    color: white;
-    transform: translateY(-3px);
-    box-shadow: 0 8px 25px rgba(13, 27, 42, 0.3);
-}
-
-.menu-item i {
-    font-size: 2rem;
-    margin-bottom: 10px;
-}
-
-.menu-item span {
-    font-weight: 500;
-    font-size: 0.9rem;
-}
-
-@media (max-width: 768px) {
-    .dashboard-container {
-        margin-left: 0;
-        padding: 20px;
-    }
-
-    .welcome-section {
-        flex-direction: column;
-        text-align: center;
-        padding: 30px 20px;
-    }
-
-    .welcome-title {
-        font-size: 2rem;
-    }
-
-    .welcome-stats {
-        justify-content: center;
-    }
-
-    .stats-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .dashboard-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .quick-menu {
-        grid-template-columns: 1fr;
-    }
-}
-</style>
+    showChart('loginTrendsLoading', 'loginTrendsChart');
+}, 2000);
+</script>
 @endsection

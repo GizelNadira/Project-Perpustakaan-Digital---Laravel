@@ -8,11 +8,11 @@ class Peminjaman extends Model
 {
     use HasFactory;
 
-    protected $primaryKey = 'id_peminjaman';
+    protected $primaryKey = 'id';
     protected $table = 'peminjaman';
     protected $fillable = [
         'id_user','id_buku','tgl_pinjam','jatuh_tempo','tgl_kembali_expected',
-        'tgl_kembali','status','denda'
+        'tgl_kembali','status','denda','saran_hari','catatan_saran'
     ];
 
     public function user()

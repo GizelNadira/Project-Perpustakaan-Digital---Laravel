@@ -31,8 +31,12 @@ class LoginController extends Controller
         if (Auth::attempt($credentials, $request->filled('remember'))) {
             $request->session()->regenerate();
 
-            // Redirect sesuai role
+            // Update last login timestamp
             $user = Auth::user();
+            $user->last_login_at = now();
+            $user->save();
+
+            // Redirect sesuai role
 
             if ($user->role === 'admin') {
                 return redirect()->intended('/admin/dashboard');

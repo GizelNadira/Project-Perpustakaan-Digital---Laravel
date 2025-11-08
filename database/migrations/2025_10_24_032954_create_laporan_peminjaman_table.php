@@ -15,7 +15,19 @@ class CreateLaporanPeminjamanTable extends Migration
      */
     public function up()
     {
-        // Implement creation logic if you have it, e.g. Schema::create('laporan_peminjaman', function (Blueprint $table) { ... });
+        Schema::create('laporan_peminjaman', function (Blueprint $table) {
+            $table->id('id_laporan');
+            $table->unsignedBigInteger('id_user');
+            $table->unsignedBigInteger('id_buku');
+            $table->date('tanggal_pinjam');
+            $table->date('tanggal_kembali');
+            $table->decimal('denda', 10, 2)->default(0);
+            $table->text('keterangan')->nullable();
+            $table->timestamps();
+
+            $table->foreign('id_user')->references('id')->on('users');
+            $table->foreign('id_buku')->references('id_buku')->on('bukus');
+        });
     }
 
     /**

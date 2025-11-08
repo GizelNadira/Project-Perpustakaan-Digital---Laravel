@@ -15,7 +15,14 @@ class CreateGurusTable extends Migration
      */
     public function up()
     {
-        // Implement creation logic if you have it, e.g. Schema::create('gurus', function (Blueprint $table) { ... });
+        Schema::create('gurus', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('id_user');
+            $table->string('kode_guru');
+            $table->timestamps();
+
+            $table->foreign('id_user')->references('id')->on('users')->onDelete('cascade');
+        });
     }
 
     /**

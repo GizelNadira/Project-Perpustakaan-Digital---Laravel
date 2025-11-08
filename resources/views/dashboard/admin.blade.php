@@ -1,7 +1,9 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="dashboard-container">
+@include('layouts.admin_sidebar')
+<div class="admin-dashboard">
+    <div class="dashboard-container">
     <div class="dashboard-content">
         <div class="welcome-section">
         <div class="welcome-content">
@@ -74,35 +76,35 @@
     <div class="dashboard-grid">
         <div class="dashboard-card">
             <div class="card-header-custom">
-                <h5><i class="bi bi-speedometer2"></i> Aktivitas Terbaru</h5>
+                <h5><i class="bi bi-lightbulb"></i> Tips & Info</h5>
             </div>
             <div class="card-body">
-                <div class="activity-list">
-                    <div class="activity-item">
-                        <div class="activity-icon success">
-                            <i class="bi bi-check-circle"></i>
-                        </div>
-                        <div class="activity-content">
-                            <p>Sistem perpustakaan berjalan dengan baik</p>
-                            <small class="text-muted">{{ now()->format('d/m/Y H:i') }}</small>
-                        </div>
-                    </div>
-                    <div class="activity-item">
-                        <div class="activity-icon info">
+                <div class="tips-list">
+                    <div class="tip-item">
+                        <div class="tip-icon info">
                             <i class="bi bi-info-circle"></i>
                         </div>
-                        <div class="activity-content">
-                            <p>{{ $totalUser }} pengguna terdaftar dalam sistem</p>
-                            <small class="text-muted">Data terbaru</small>
+                        <div class="tip-content">
+                            <h6>Manajemen Sistem</h6>
+                            <p>Kelola pengguna, buku, dan peminjaman dengan mudah melalui menu admin</p>
                         </div>
                     </div>
-                    <div class="activity-item">
-                        <div class="activity-icon primary">
-                            <i class="bi bi-book"></i>
+                    <div class="tip-item">
+                        <div class="tip-icon warning">
+                            <i class="bi bi-exclamation-triangle"></i>
                         </div>
-                        <div class="activity-content">
-                            <p>{{ $totalBuku }} buku tersedia untuk dipinjam</p>
-                            <small class="text-muted">Koleksi lengkap</small>
+                        <div class="tip-content">
+                            <h6>Laporan & Monitoring</h6>
+                            <p>Pantau aktivitas peminjaman dan denda melalui laporan yang tersedia</p>
+                        </div>
+                    </div>
+                    <div class="tip-item">
+                        <div class="tip-icon success">
+                            <i class="bi bi-check-circle"></i>
+                        </div>
+                        <div class="tip-content">
+                            <h6>Sistem Terintegrasi</h6>
+                            <p>Semua data terhubung dan terupdate secara real-time</p>
                         </div>
                     </div>
                 </div>
@@ -115,11 +117,11 @@
             </div>
             <div class="card-body">
                 <div class="quick-menu">
-                    <a href="{{ route('admin.buku.index') }}" class="menu-item">
+                    <a href="{{ route('admin.buku') }}" class="menu-item">
                         <i class="bi bi-book"></i>
                         <span>Kelola Buku</span>
                     </a>
-                    <a href="{{ route('admin.peminjaman.index') }}" class="menu-item">
+                    <a href="{{ route('admin.peminjaman') }}" class="menu-item">
                         <i class="bi bi-journal-check"></i>
                         <span>Peminjaman</span>
                     </a>
@@ -136,311 +138,4 @@
         </div>
     </div>
 </div>
-
-<style>
-.dashboard-container {
-    width: 100%;
-    margin: 0;
-    padding: 30px;
-    font-family: 'Poppins', sans-serif;
-    background-color: #f7f8fa;
-    min-height: 100vh;
-}
-
-.welcome-section {
-    background: linear-gradient(135deg, #0d1b2a 0%, #162d54 100%);
-    border-radius: 20px;
-    padding: 40px;
-    margin-bottom: 30px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    color: white;
-    box-shadow: 0 10px 30px rgba(13, 27, 42, 0.3);
-}
-
-.welcome-content {
-    flex: 1;
-}
-
-.welcome-title {
-    font-size: 2.5rem;
-    font-weight: 700;
-    margin-bottom: 10px;
-    display: flex;
-    align-items: center;
-    gap: 15px;
-}
-
-.welcome-title i {
-    font-size: 3rem;
-    opacity: 0.8;
-}
-
-.welcome-subtitle {
-    font-size: 1.1rem;
-    opacity: 0.9;
-    margin-bottom: 20px;
-}
-
-.welcome-stats {
-    display: flex;
-    gap: 30px;
-}
-
-.stat-item {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 0.95rem;
-}
-
-.welcome-image i {
-    font-size: 8rem;
-    opacity: 0.6;
-}
-
-.stats-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 25px;
-    margin-bottom: 30px;
-}
-
-.stat-card {
-    background: white;
-    border-radius: 16px;
-    padding: 30px;
-    display: flex;
-    align-items: center;
-    gap: 25px;
-    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-    border-left: 5px solid;
-}
-
-.stat-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 15px 35px rgba(0,0,0,0.15);
-}
-
-.stat-card.primary {
-    border-left-color: #0d1b2a;
-}
-
-.stat-card.success {
-    border-left-color: #28a745;
-}
-
-.stat-card.info {
-    border-left-color: #17a2b8;
-}
-
-.stat-icon {
-    width: 70px;
-    height: 70px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 2rem;
-}
-
-.stat-card.primary .stat-icon {
-    background: linear-gradient(135deg, #0d1b2a, #162d54);
-    color: white;
-}
-
-.stat-card.success .stat-icon {
-    background: linear-gradient(135deg, #28a745, #20c997);
-    color: white;
-}
-
-.stat-card.info .stat-icon {
-    background: linear-gradient(135deg, #17a2b8, #5bc0de);
-    color: white;
-}
-
-.stat-content {
-    flex: 1;
-}
-
-.stat-number {
-    font-size: 2.5rem;
-    font-weight: 700;
-    margin: 0;
-    background: linear-gradient(135deg, #0d1b2a, #162d54);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-}
-
-.stat-label {
-    font-size: 1rem;
-    color: #666;
-    margin: 5px 0;
-    font-weight: 500;
-}
-
-.stat-trend {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    font-size: 0.85rem;
-    color: #28a745;
-    font-weight: 500;
-}
-
-.dashboard-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
-    gap: 25px;
-}
-
-.dashboard-card {
-    background: white;
-    border-radius: 16px;
-    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
-    overflow: hidden;
-}
-
-.card-header-custom {
-    background: linear-gradient(135deg, #0d1b2a 0%, #162d54 100%);
-    color: white;
-    padding: 20px 25px;
-    margin: 0;
-}
-
-.card-header-custom h5 {
-    margin: 0;
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.card-body {
-    padding: 25px;
-}
-
-.activity-list {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-}
-
-.activity-item {
-    display: flex;
-    align-items: flex-start;
-    gap: 15px;
-    padding: 15px;
-    border-radius: 10px;
-    background: #f8f9fa;
-    transition: background-color 0.3s ease;
-}
-
-.activity-item:hover {
-    background: #e9ecef;
-}
-
-.activity-icon {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-}
-
-.activity-icon.success {
-    background: #d4edda;
-    color: #155724;
-}
-
-.activity-icon.info {
-    background: #d1ecf1;
-    color: #0c5460;
-}
-
-.activity-icon.primary {
-    background: #cce5ff;
-    color: #004085;
-}
-
-.activity-content p {
-    margin: 0 0 5px 0;
-    font-weight: 500;
-    color: #333;
-}
-
-.quick-menu {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 15px;
-}
-
-.menu-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 20px;
-    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-    border-radius: 12px;
-    text-decoration: none;
-    color: #495057;
-    transition: all 0.3s ease;
-    text-align: center;
-}
-
-.menu-item:hover {
-    background: linear-gradient(135deg, #0d1b2a 0%, #162d54 100%);
-    color: white;
-    transform: translateY(-3px);
-    box-shadow: 0 8px 25px rgba(13, 27, 42, 0.3);
-}
-
-.menu-item i {
-    font-size: 2rem;
-    margin-bottom: 10px;
-}
-
-.menu-item span {
-    font-weight: 500;
-    font-size: 0.9rem;
-}
-
-@media (max-width: 768px) {
-    .dashboard-container {
-        margin-left: 0;
-        padding: 20px;
-    }
-
-    .welcome-section {
-        flex-direction: column;
-        text-align: center;
-        padding: 30px 20px;
-    }
-
-    .welcome-title {
-        font-size: 2rem;
-    }
-
-    .welcome-stats {
-        justify-content: center;
-    }
-
-    .stats-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .dashboard-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .quick-menu {
-        grid-template-columns: 1fr;
-    }
-}
-</style>
 @endsection

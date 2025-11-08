@@ -8,31 +8,33 @@ class AddMissingColumnsToPeminjamanTable extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * NOTE: This is a placeholder migration to allow Laravel to load the class
-     * when attempting to rollback. Replace the body of up()/down() with the
-     * original migration logic if you have it.
-     *
-     * @return void
      */
-    public function up()
+    public function up(): void
     {
-        // Placeholder: originally this migration likely added columns to 'peminjaman' table.
-        // If you know which columns were added, add them here using Schema::table(...)
+        Schema::table('peminjaman', function (Blueprint $table) {
+            $table->unsignedBigInteger('id_user')->after('id');
+            $table->unsignedBigInteger('id_buku')->after('id_user');
+            $table->date('tgl_pinjam')->nullable()->after('id_buku');
+            $table->date('jatuh_tempo')->nullable()->after('tgl_pinjam');
+            $table->date('tgl_kembali_expected')->nullable()->after('jatuh_tempo');
+            $table->date('tgl_kembali')->nullable()->after('tgl_kembali_expected');
+            $table->enum('status', ['dipinjam', 'dikembalikan', 'terlambat'])->default('dipinjam')->after('tgl_kembali');
+            $table->decimal('denda', 10, 2)->default(0)->after('status');
+
+            $table->foreign('id_user')->references('id')->on('users');
+            $table->foreign('id_buku')->references('id_buku')->on('bukus');
+        });
     }
 
     /**
      * Reverse the migrations.
-     *
-     * IMPORTANT: Implement the real rollback logic here to revert schema changes
-     * made by the original migration. Right now this method is intentionally
-     * left empty so the rollback can run without error; it will NOT revert
-     * any schema changes unless you implement it.
-     *
-     * @return void
      */
-    public function down()
+    public function down(): void
     {
-        // Placeholder: drop columns or revert changes that the original migration added.
+        Schema::table('peminjaman', function (Blueprint $table) {
+            $table->dropForeign(['id_user']);
+            $table->dropForeign(['id_buku']);
+            $table->dropColumn(['id_user', 'id_buku', 'tgl_pinjam', 'jatuh_tempo', 'tgl_kembali_expected', 'tgl_kembali', 'status', 'denda']);
+        });
     }
 }

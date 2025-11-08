@@ -11,7 +11,7 @@ class Buku extends Model
 
     protected $table = 'bukus';
     protected $primaryKey = 'id_buku';
-    protected $fillable = ['kode_buku','judul_buku','penulis','penerbit','tahun_terbit','sinopsis','cover','stok'];
+    protected $fillable = ['kode_buku','isbn','judul_buku','penulis','penerbit','tahun_terbit','sinopsis','cover','stok'];
 
     public function peminjamans()
     {
