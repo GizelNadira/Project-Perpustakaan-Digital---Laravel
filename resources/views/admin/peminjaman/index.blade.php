@@ -247,7 +247,7 @@
 
     .admin-table th:nth-child(4),
     .admin-table td:nth-child(4) { 
-        width: 11% !important;  /* Tgl Pinjam */
+        width: 10% !important;  /* Tgl Pinjam */
         white-space: nowrap !important;
         padding-left: 0.75rem !important;
         padding-right: 0.75rem !important;
@@ -255,7 +255,7 @@
 
     .admin-table th:nth-child(5),
     .admin-table td:nth-child(5) { 
-        width: 11% !important;  /* Jatuh Tempo */
+        width: 10% !important;  /* Jatuh Tempo */
         white-space: nowrap !important;
         padding-left: 0.75rem !important;
         padding-right: 0.75rem !important;
@@ -263,17 +263,35 @@
 
     .admin-table th:nth-child(6),
     .admin-table td:nth-child(6) { 
-        width: 8% !important;  /* Status */
+        width: 13% !important;  /* Status */
+        white-space: nowrap !important;
+        padding-left: 0.75rem !important;
+        padding-right: 0.75rem !important;
     }
 
     .admin-table th:nth-child(7),
     .admin-table td:nth-child(7) { 
-        width: 8% !important;  /* Denda */
+        width: 10% !important;  /* Denda */
+        white-space: nowrap !important;
+        padding-left: 0.75rem !important;
+        padding-right: 0.75rem !important;
     }
 
     .admin-table th:nth-child(8),
     .admin-table td:nth-child(8) { 
-        width: 37% !important;  /* Aksi */
+        width: 32% !important;  /* Aksi */
+    }
+
+    /* Badge Status - Prevent Overflow */
+    .admin-badge {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 0.25rem !important;
+        white-space: nowrap !important;
+        max-width: 100% !important;
+        overflow: visible !important;
+        font-size: 11px !important;
+        padding: 6px 10px !important;
     }
 
     /* Action Grid */
@@ -635,11 +653,11 @@
                                     <th style="width: 3%;">ID</th>
                                     <th style="width: 10%;">Peminjam</th>
                                     <th style="width: 12%;">Buku</th>
-                                    <th style="width: 11%;">Tgl Pinjam</th>
-                                    <th style="width: 11%;">Jatuh Tempo</th>
-                                    <th style="width: 8%;">Status</th>
-                                    <th style="width: 8%;">Denda</th>
-                                    <th style="width: 37%;" class="text-center">Aksi</th>
+                                    <th style="width: 10%;">Tgl Pinjam</th>
+                                    <th style="width: 10%;">Jatuh Tempo</th>
+                                    <th style="width: 13%;">Status</th>
+                                    <th style="width: 10%;">Denda</th>
+                                    <th style="width: 32%;" class="text-center">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody>
